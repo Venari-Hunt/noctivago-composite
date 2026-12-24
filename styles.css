@@ -76,7 +76,7 @@ main:has(> .tab-panel:not(.hidden) .composite-tab) { padding: var(--space-2); ov
 .cp-ruler i.big { height: 12px; }
 
 /* Heads and lanes scroll up and down together; sideways only the lanes move. */
-.cp-tl-body { grid-column: 1 / -1; display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: start; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+.cp-tl-body { grid-column: 1 / -1; display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: start; overflow-x: hidden; overflow-y: auto; }
 .cp-heads { position: relative; border-right: 1px solid var(--border); }
 .cp-lh { height: 56px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr) 28px 28px; gap: 4px; align-items: center; box-sizing: border-box; cursor: grab; user-select: none; }
 .cp-lh[aria-selected="true"] { background: var(--surface-alt); }
@@ -130,7 +130,7 @@ main:has(> .tab-panel:not(.hidden) .composite-tab) { padding: var(--space-2); ov
 .cp-oph { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); pointer-events: none; }
 
 /* Inspector: the same left edge for every card; cards stack with 12. */
-.cp-side { padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; scrollbar-width: thin; }
+.cp-side { padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
 .cp-card { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px; flex: none; }
 .cp-card h2 { margin: 0; height: 20px; font-size: 15px; line-height: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text); }
 .cp-card h2 small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
