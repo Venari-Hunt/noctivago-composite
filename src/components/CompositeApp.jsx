@@ -91,6 +91,7 @@ function CompositeApp({ api, ctl }) {
   const lanesRef = useRef(null)
   const rulerRef = useRef(null)
   const pendingScroll = useRef(null) // a scroll position to apply once the new zoom is laid out
+  const opened = useRef(0) // goes up when another composite is opened
   const dragRef = useRef(null)
   const preview = useRef(null)
   const live = useRef({})
@@ -183,6 +184,7 @@ function CompositeApp({ api, ctl }) {
   }, [api, ensureDuration])
 
   const newComposite = () => {
+    opened.current++
     stopPreview()
     setStatus('')
     setEditingId('')
@@ -200,6 +202,7 @@ function CompositeApp({ api, ctl }) {
     if (!id) return newComposite()
     const entry = library.find((s) => s.id === id)
     if (!entry?.compositeSource) return
+    opened.current++
     setEditingId(id)
     setName(entry.name)
     setMembers(entry.compositeSource.members.map(memberFromSaved))
@@ -540,6 +543,9 @@ function CompositeApp({ api, ctl }) {
     if (usable.length < 2) return setStatus(mutedCount ? 'Choose at least two sounds that are not muted.' : 'Choose at least two sounds.')
     // Make sure every trim is concrete before sending (nulls -> real values).
     // Muted layers are sent too, flagged `muted: true`, so the saved recipe keeps them.
+    // Another composite can be opened while this one is made: its layers must not take this one's place.
+    const mine = opened.current
+    const stillOpen = () => opened.current === mine
     const ds = { ...durations }
     await Promise.all(
       members
@@ -558,20 +564,20 @@ function CompositeApp({ api, ctl }) {
         ? await api.composite.rebake({ id: editingId, name: trimmed, members: payload })
         : await api.composite.create({ name: trimmed, members: payload })
       if (result.ok) {
-        setStatus(
+        if (stillOpen()) setStatus(
           `Saved "${trimmed}". Open it in Remix or add it to a mix like any other sound.` +
             (mutedCount ? ` ${mutedCount === 1 ? 'A muted layer is' : `${mutedCount} muted layers are`} left out of the sound but kept in the layers.` : '')
         )
         make.done('Saved to your library')
         await refresh()
-        setEditingId(result.entry.id)
+        if (stillOpen()) setEditingId(result.entry.id)
       } else {
-        setStatus(`Failed: ${result.error}`)
+        if (stillOpen()) setStatus(`Failed: ${result.error}`)
         make.fail(shortFailure(result.error))
       }
     } catch (err) {
       console.error('Composite bake failed', err)
-      setStatus(`Failed: ${err.message}`)
+      if (stillOpen()) setStatus(`Failed: ${err.message}`)
       make.fail(shortFailure(err.message))
     }
   }
